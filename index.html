@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inspirational Quote Generator</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Raleway:wght@300;400&display=swap');
+        
+        body {
+            font-family: 'Raleway', sans-serif;
+            background: url('https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&q=80&w=1920&ixlib=rb-4.0.3') center/cover fixed no-repeat;
+            height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 1;
+        }
+
+        .quote-box {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 50px;
+            border-radius: 15px;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            z-index: 2;
+            position: relative;
+        }
+
+        .quote-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: #333;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .quote-text::before {
+            content: "“";
+            font-size: 4rem;
+            color: #ccc;
+            position: absolute;
+            top: 10px;
+            left: 20px;
+        }
+
+        .quote-author {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 30px;
+            font-style: italic;
+        }
+
+        button {
+            padding: 12px 30px;
+            border: 2px solid #333;
+            background: transparent;
+            color: #333;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #333;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="overlay"></div>
+    <div class="quote-box">
+        <div class="quote-text" id="quote">Loading inspiration...</div>
+        <div class="quote-author" id="author">-</div>
+        <button onclick="getQuote()">New Quote</button>
+    </div>
+
+    <script>
+        const quoteEl = document.getElementById('quote');
+        const authorEl = document.getElementById('author');
+
+        async function getQuote() {
+            try {
+                // Using rapid API via free endpoint or quotable (quotable sometimes offline, using dummy fallback)
+                const res = await fetch('https://api.quotable.io/random');
+                if(!res.ok) throw new Error('API Offline');
+                const data = await res.json();
+                
+                quoteEl.textContent = data.content;
+                authorEl.textContent = `- ${data.author}`;
+            } catch (err) {
+                // Fallback static quotes if API fails
+                const fallbacks = [
+                    { content: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
+                    { content: "Life is what happens when you're busy making other plans.", author: "John Lennon" },
+                    { content: "The future belongs to those who believe in the beauty of their dreams.", author: "Eleanor Roosevelt" }
+                ];
+                const random = fallbacks[Math.floor(Math.random() * fallbacks.length)];
+                quoteEl.textContent = random.content;
+                authorEl.textContent = `- ${random.author}`;
+            }
+        }
+
+        // Fetch on load
+        getQuote();
+    </script>
+</body>
+</html>
